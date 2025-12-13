@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 export default function AddSweet() {
     const navigate = useNavigate();
     
-    // 1. Separate State for Text Data and the File
     const [formData, setFormData] = useState({
         name: '',
         category: '',
@@ -13,19 +12,17 @@ export default function AddSweet() {
         quantity: '',
         description: ''
     });
-    const [file, setFile] = useState(null); // Stores the actual file object
-    const [preview, setPreview] = useState(null); // Stores a temporary URL for preview
+    const [file, setFile] = useState(null); 
+    const [preview, setPreview] = useState(null); 
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    // 2. Special Handler for File Input
     const handleFileChange = (e) => {
-        const selectedFile = e.target.files[0]; // Get the first file selected
+        const selectedFile = e.target.files[0]; 
         setFile(selectedFile);
         
-        // Create a fake URL so we can preview the image immediately
         setPreview(URL.createObjectURL(selectedFile));
     };
 
@@ -44,10 +41,6 @@ export default function AddSweet() {
                 data.append('image', file);
             }
 
-            // --- THE FIX: No Config Object! ---
-            // 1. We do NOT send headers manually. 
-            // 2. The 'api' interceptor automatically adds the Token.
-            // 3. Axios automatically adds the 'Content-Type' with the correct Boundary.
             await api.post('/sweets', data);
             
             alert('Sweet added successfully!');

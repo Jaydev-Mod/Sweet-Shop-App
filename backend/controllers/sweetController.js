@@ -21,7 +21,7 @@ exports.addSweet = async (req, res) => {
             price,
             quantity,
             description,
-            imageUrl // Save the full URL
+            imageUrl 
         });
 
         const sweet = await newSweet.save();
@@ -35,8 +35,8 @@ exports.addSweet = async (req, res) => {
 
 exports.getAllSweets = async (req, res) => {
     try {
-        const sweets = await Sweet.find(); // Fetch all sweets from MongoDB
-        res.json(sweets); // Send them back as JSON
+        const sweets = await Sweet.find(); 
+        res.json(sweets); 
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server Error');
