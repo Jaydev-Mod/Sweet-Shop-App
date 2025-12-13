@@ -5,7 +5,8 @@ const sweetSchema = new mongoose.Schema({
     category: { type: String, required: true }, 
     price: { type: Number, required: true },
     quantity: { type: Number, required: true }, 
-    description: { type: String }
+    description: { type: String },
+    imageUrl: { type: String }
 });
 
 module.exports = mongoose.model('Sweet', sweetSchema);
