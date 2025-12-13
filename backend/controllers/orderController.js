@@ -1,12 +1,29 @@
 const Order = require('../models/Order');
+const Sweet = require('../models/Sweet');
 
-// 1. Create a new Order
 exports.createOrder = async (req, res) => {
     try {
         const { items, totalAmount } = req.body;
 
+        // 1. Check Stock & Deduct
+        for (const item of items) {
+            const sweet = await Sweet.findById(item.sweet);
+            
+            if (!sweet) {
+                return res.status(404).json({ message: `Sweet not found: ${item.name}` });
+            }
+            if (sweet.quantity < item.quantity) {
+                return res.status(400).json({ message: `Not enough stock for ${sweet.name}` });
+            }
+
+            // Deduct stock
+            sweet.quantity -= item.quantity;
+            await sweet.save();
+        }
+
+        // 2. Create Order
         const newOrder = new Order({
-            user: req.user.id, 
+            user: req.user.id,
             items: items,
             totalAmount: totalAmount
         });

@@ -94,23 +94,35 @@ export default function Dashboard() {
                                 <div className="flex justify-between items-center mb-1">
                                     <h3 className="text-xl font-bold text-gray-800">{sweet.name}</h3>
 
-                                    {getCartQuantity(sweet._id) > 0 ? (
+                                    {sweet.quantity === 0 ? (
+                                        // 1. OUT OF STOCK STATE (Disabled)
+                                        <button
+                                            disabled
+                                            className="w-28 bg-gray-400 text-white py-1 rounded-md cursor-not-allowed text-xs font-bold"
+                                        >
+                                            Out of Stock
+                                        </button>
+                                    ) : getCartQuantity(sweet._id) > 0 ? (
+                                        // 2. IN CART STATE ([- Qty +])
                                         <div className="flex items-center justify-between w-28 bg-blue-600 text-white rounded-md shadow-sm font-bold">
                                             <button
-                                                onClick={() => addToCart(sweet, -1)} 
+                                                onClick={() => addToCart(sweet, -1)}
                                                 className="px-3 py-1 hover:bg-blue-700 rounded-l-md transition"
                                             >
                                                 -
                                             </button>
                                             <span className="text-sm">{getCartQuantity(sweet._id)}</span>
                                             <button
-                                                onClick={() => addToCart(sweet, 1)} 
-                                                className="px-3 py-1 hover:bg-blue-700 rounded-r-md transition"
+                                                // Disable "+" if adding one more would exceed stock
+                                                disabled={getCartQuantity(sweet._id) >= sweet.quantity}
+                                                onClick={() => addToCart(sweet, 1)}
+                                                className={`px-3 py-1 rounded-r-md transition ${getCartQuantity(sweet._id) >= sweet.quantity ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-700'}`}
                                             >
                                                 +
                                             </button>
                                         </div>
                                     ) : (
+                                        // 3. ADD BUTTON STATE
                                         <button
                                             onClick={() => addToCart(sweet, 1)}
                                             className="w-28 bg-blue-600 text-white py-1 rounded-md hover:bg-blue-700 text-sm font-bold shadow-sm transition"
