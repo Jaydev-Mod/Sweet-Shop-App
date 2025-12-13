@@ -87,12 +87,21 @@ export default function Dashboard() {
                                     <span className="text-xl font-bold text-green-700">₹{sweet.price}</span>
                                     <div className="flex gap-2">
                                         {role === 'admin' && (
-                                            <button
-                                                onClick={() => handleDelete(sweet._id)}
-                                                className="bg-red-100 text-red-600 px-3 py-1 rounded hover:bg-red-200 text-sm font-bold"
-                                            >
-                                                Delete
-                                            </button>
+                                            <div className="flex gap-2">
+                                                <button
+                                                    onClick={() => navigate(`/edit-sweet/${sweet._id}`)}
+                                                    className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded hover:bg-yellow-200 text-sm font-bold"
+                                                >
+                                                    Edit
+                                                </button>
+
+                                                <button
+                                                    onClick={() => handleDelete(sweet._id)}
+                                                    className="bg-red-100 text-red-600 px-3 py-1 rounded hover:bg-red-200 text-sm font-bold"
+                                                >
+                                                    Delete
+                                                </button>
+                                            </div>
                                         )}
                                     </div>
                                     <span className="text-sm text-gray-500">Stock: {sweet.quantity}</span>

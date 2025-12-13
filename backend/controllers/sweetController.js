@@ -59,3 +59,29 @@ exports.deleteSweet = async (req, res) => {
         res.status(500).send('Server Error');
     }
 };
+
+exports.updateSweet = async (req, res) => {
+    try {
+        const { name, category, price, quantity, description } = req.body;
+        
+        let sweet = await Sweet.findById(req.params.id);
+        if (!sweet) return res.status(404).json({ message: 'Sweet not found' });
+
+        sweet.name = name || sweet.name;
+        sweet.category = category || sweet.category;
+        sweet.price = price || sweet.price;
+        sweet.quantity = quantity || sweet.quantity;
+        sweet.description = description || sweet.description;
+
+        if (req.file) {
+            sweet.imageUrl = `http://localhost:5000/uploads/${req.file.filename}`;
+        }
+
+        const updatedSweet = await sweet.save();
+        res.json(updatedSweet);
+
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).send('Server Error');
+    }
+};
