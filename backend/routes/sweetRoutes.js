@@ -7,7 +7,7 @@ const admin = require('../middleware/adminMiddleware');
 
 
 router.post('/', auth, admin, upload.single('image'), sweetController.addSweet);
-
 router.get('/', sweetController.getAllSweets);
+router.delete('/:id', auth, admin, sweetController.deleteSweet);
 
 module.exports = router;

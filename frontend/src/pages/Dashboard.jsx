@@ -25,17 +25,28 @@ export default function Dashboard() {
         navigate('/login');
     };
 
+    const handleDelete = async (id) => {
+        if (window.confirm("Are you sure you want to delete this sweet?")) {
+            try {
+                await api.delete(`/sweets/${id}`);
+                setSweets(sweets.filter(sweet => sweet._id !== id));
+            } catch (err) {
+                alert('Error deleting sweet: ' + (err.response?.data?.message || err.message));
+            }
+        }
+    };
+
     return (
         <div className="min-h-screen bg-gray-50 p-8">
             <div className="flex justify-between items-center mb-8">
                 <h1 className="text-3xl font-bold text-blue-600">🍬 Sweet Shop Dashboard</h1>
-                
+
                 {/* Fixed Spacing: gap-2 brings them closer */}
-                <div className="flex gap-2"> 
+                <div className="flex gap-2">
                     <Link to="/add-sweet" className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 shadow">
                         + Add Sweet
                     </Link>
-                    <button 
+                    <button
                         onClick={handleLogout}
                         className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 shadow"
                     >
@@ -52,9 +63,9 @@ export default function Dashboard() {
                         <div key={sweet._id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition">
                             {/* Display Image if it exists */}
                             {sweet.imageUrl ? (
-                                <img 
-                                    src={sweet.imageUrl} 
-                                    alt={sweet.name} 
+                                <img
+                                    src={sweet.imageUrl}
+                                    alt={sweet.name}
                                     className="w-full h-48 object-cover"
                                 />
                             ) : (
@@ -67,10 +78,18 @@ export default function Dashboard() {
                                 <h3 className="text-xl font-bold mb-1">{sweet.name}</h3>
                                 <p className="text-sm text-blue-500 font-semibold mb-2">{sweet.category}</p>
                                 <p className="text-gray-600 text-sm mb-4 line-clamp-2">{sweet.description}</p>
-                                
+
                                 <div className="flex justify-between items-center mt-2">
                                     {/* Updated Currency to Rupees */}
                                     <span className="text-xl font-bold text-green-700">₹{sweet.price}</span>
+                                    <div className="flex gap-2">
+                                        <button
+                                            onClick={() => handleDelete(sweet._id)}
+                                            className="bg-red-100 text-red-600 px-3 py-1 rounded hover:bg-red-200 text-sm font-bold"
+                                        >
+                                            Delete
+                                        </button>
+                                    </div>
                                     <span className="text-sm text-gray-500">Stock: {sweet.quantity}</span>
                                 </div>
                             </div>

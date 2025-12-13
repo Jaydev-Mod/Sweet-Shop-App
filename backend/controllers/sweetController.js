@@ -42,3 +42,20 @@ exports.getAllSweets = async (req, res) => {
         res.status(500).send('Server Error');
     }
 };
+
+exports.deleteSweet = async (req, res) => {
+    try {
+        const sweet = await Sweet.findById(req.params.id);
+        
+        if (!sweet) {
+            return res.status(404).json({ message: 'Sweet not found' });
+        }
+
+        await sweet.deleteOne();
+        
+        res.json({ message: 'Sweet removed' });
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).send('Server Error');
+    }
+};
