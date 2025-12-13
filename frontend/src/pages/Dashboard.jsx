@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { useNavigate, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { useSearch } from '../context/SearchContext';
 
 export default function Dashboard() {
     const [sweets, setSweets] = useState([]);
@@ -20,6 +21,11 @@ export default function Dashboard() {
         const item = cart.find(item => item._id === sweetId);
         return item ? item.quantity : 0;
     };
+
+    const { searchQuery } = useSearch();
+
+    const [selectedCategory, setSelectedCategory] = useState("All");
+    const [priceRange, setPriceRange] = useState("All");
 
     useEffect(() => {
         const fetchSweets = async () => {
@@ -50,12 +56,52 @@ export default function Dashboard() {
         }
     };
 
+    const filteredSweets = sweets.filter((sweet) => {
+        const matchesSearch = sweet.name.toLowerCase().includes(searchQuery.toLowerCase());
+
+        const matchesCategory = selectedCategory === "All" || sweet.category === selectedCategory;
+
+        let matchesPrice = true;
+        if (priceRange === "Under100") matchesPrice = sweet.price < 100;
+        if (priceRange === "100to200") matchesPrice = sweet.price >= 100 && sweet.price <= 200;
+        if (priceRange === "Above200") matchesPrice = sweet.price > 200;
+
+        return matchesSearch && matchesCategory && matchesPrice;
+    });
+
+    const categories = ["All", ...new Set(sweets.map(s => s.category))];
+
     return (
         <div className="min-h-screen bg-gray-50 p-8">
             <div className="flex justify-between items-center mb-8">
                 <h1 className="text-3xl font-bold text-blue-600">🍬 Sweet Shop Dashboard</h1>
 
-                {/* Fixed Spacing: gap-2 brings them closer */}
+                {/* --- SEARCH & FILTERS BAR --- */}
+                <div className="bg-white p-4 rounded-lg shadow-sm mb-6 flex flex-wrap gap-4 items-center border border-gray-100">
+                    {/* 2. Category Dropdown */}
+                    <select
+                        value={selectedCategory}
+                        onChange={(e) => setSelectedCategory(e.target.value)}
+                        className="p-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500 bg-white"
+                    >
+                        {categories.map(cat => (
+                            <option key={cat} value={cat}>{cat}</option>
+                        ))}
+                    </select>
+
+                    {/* 3. Price Filter */}
+                    <select
+                        value={priceRange}
+                        onChange={(e) => setPriceRange(e.target.value)}
+                        className="p-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500 bg-white"
+                    >
+                        <option value="All">All Prices</option>
+                        <option value="Under50">Under ₹50</option>
+                        <option value="50to100">₹50 - ₹100</option>
+                        <option value="Above100">Above ₹100</option>
+                    </select>
+                </div>
+
                 <div className="flex gap-2">
                     {role === 'admin' && (
                         <Link to="/add-sweet" className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 shadow">
@@ -75,7 +121,7 @@ export default function Dashboard() {
                 {sweets.length === 0 ? (
                     <p className="text-gray-500 text-center col-span-3">No sweets available yet.</p>
                 ) : (
-                    sweets.map((sweet) => (
+                    filteredSweets.map((sweet) => (
                         <div key={sweet._id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition">
                             {/* Display Image if it exists */}
                             {sweet.imageUrl ? (

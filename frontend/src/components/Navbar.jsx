@@ -1,16 +1,16 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useCart } from '../context/CartContext'; // Import the Cart brain
+import { useCart } from '../context/CartContext'; 
+import { useSearch } from '../context/SearchContext';
 
 export default function Navbar() {
-    const { cart } = useCart(); // Get cart data
+    const { cart } = useCart(); 
+    const { searchQuery, setSearchQuery } = useSearch();
     const navigate = useNavigate();
 
-    // Check if user is logged in
     const token = localStorage.getItem('token');
     const role = localStorage.getItem('role');
 
     const handleLogout = () => {
-        // Clear all data
         localStorage.removeItem('token');
         localStorage.removeItem('role');
         localStorage.removeItem('cart'); 
@@ -20,13 +20,24 @@ export default function Navbar() {
 
     return (
         <nav className="bg-blue-600 text-white shadow-lg p-4 sticky top-0 z-50">
-            <div className="container mx-auto flex justify-between items-center">
+            {/* CHANGE 1: Added 'gap-4' here for spacing */}
+            <div className="container mx-auto flex justify-between items-center gap-4">
                 
-                <Link to="/" className="text-2xl font-bold hover:text-gray-200 transition">
+                <Link to="/" className="text-2xl font-bold hover:text-gray-200 transition shrink-0">
                     🍬 Sweet Shop
                 </Link>
 
-                <div className="flex items-center gap-6 font-semibold">
+                <div className="flex-grow max-w-md mx-4 hidden md:block">
+                    <input 
+                        type="text" 
+                        placeholder="🔍 Search sweets..." 
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="w-full px-4 py-2 rounded-full text-gray-800 focus:outline-none focus:ring-2 focus:ring-yellow-300 shadow-inner"
+                    />
+                </div>
+
+                <div className="flex items-center gap-6 font-semibold shrink-0">
                     <Link to="/" className="hover:text-yellow-300 transition">Home</Link>
                     
                     <Link to="/cart" className="relative flex items-center hover:text-yellow-300 transition">
@@ -40,12 +51,10 @@ export default function Navbar() {
 
                     {token ? (
                         <div className="flex items-center gap-4">
-                            {/* NEW: My Orders Link (Only for logged-in users) */}
                             <Link to="/my-orders" className="hover:text-yellow-300 transition">
                                 My Orders
                             </Link>
 
-                            {/* Show Role Badge */}
                             <span className={`text-xs px-2 py-1 rounded uppercase border ${role === 'admin' ? 'border-yellow-400 text-yellow-400' : 'border-gray-300 text-gray-300'}`}>
                                 {role}
                             </span>
