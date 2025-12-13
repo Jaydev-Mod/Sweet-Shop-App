@@ -51,4 +51,20 @@ describe('Sweets API', () => {
         expect(res.statusCode).toEqual(201);
         expect(res.body).toHaveProperty('name', 'Chocolate Lava Cake');
     });
+    it('should fetch all sweets', async () => {
+        const sweet = new Sweet({
+            name: 'Rasgulla',
+            category: 'Dairy',
+            price: 2.50,
+            quantity: 50,
+            description: 'Spongy white balls in syrup'
+        });
+        await sweet.save();
+
+        const res = await request(app).get('/api/sweets'); 
+
+        expect(res.statusCode).toEqual(200);
+        expect(Array.isArray(res.body)).toBeTruthy();
+        expect(res.body[0]).toHaveProperty('name', 'Rasgulla');
+    });
 });

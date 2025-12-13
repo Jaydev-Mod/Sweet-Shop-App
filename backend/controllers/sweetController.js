@@ -20,3 +20,13 @@ exports.addSweet = async (req, res) => {
         res.status(500).send('Server Error');
     }
 };
+
+exports.getAllSweets = async (req, res) => {
+    try {
+        const sweets = await Sweet.find(); // Fetch all sweets from MongoDB
+        res.json(sweets); // Send them back as JSON
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).send('Server Error');
+    }
+};
