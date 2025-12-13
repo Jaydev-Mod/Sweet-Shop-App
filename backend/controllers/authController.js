@@ -17,7 +17,7 @@ exports.register = async (req, res) => {
         user = new User({
             username,
             email,
-            password: hashedPassword
+            password: hashedPassword,
         });
 
         await user.save();
@@ -25,7 +25,16 @@ exports.register = async (req, res) => {
         const payload = { userId: user._id, role: user.role };
         const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1h' });
 
-        res.status(201).json({ token, message: 'User registered successfully' });
+        res.status(201).json({ 
+            token, 
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email,
+                role: user.role 
+            },
+            message: 'User registered successfully' 
+        });
 
     } catch (error) {
         console.error(error);
@@ -33,29 +42,34 @@ exports.register = async (req, res) => {
     }
 };
 
-// ... existing register code above ...
 
 exports.login = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // 1. Check if user exists
         const user = await User.findOne({ email });
         if (!user) {
             return res.status(400).json({ message: 'Invalid credentials' });
         }
 
-        // 2. Check if password matches (Compare plain text vs Hash)
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
             return res.status(400).json({ message: 'Invalid credentials' });
         }
 
-        // 3. Generate Token
         const payload = { userId: user._id, role: user.role };
         const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1h' });
 
-        res.json({ token, message: 'Logged in successfully' });
+        res.json({ 
+            token, 
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email,
+                role: user.role 
+            },
+            message: 'Logged in successfully' 
+        });
 
     } catch (error) {
         console.error(error);

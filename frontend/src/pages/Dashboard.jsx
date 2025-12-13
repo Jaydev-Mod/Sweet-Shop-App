@@ -6,7 +6,8 @@ export default function Dashboard() {
     const [sweets, setSweets] = useState([]);
     const navigate = useNavigate();
 
-    // 1. Fetch Sweets on Load
+    const role = localStorage.getItem('role');
+
     useEffect(() => {
         const fetchSweets = async () => {
             try {
@@ -43,9 +44,11 @@ export default function Dashboard() {
 
                 {/* Fixed Spacing: gap-2 brings them closer */}
                 <div className="flex gap-2">
-                    <Link to="/add-sweet" className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 shadow">
-                        + Add Sweet
-                    </Link>
+                    {role === 'admin' && (
+                        <Link to="/add-sweet" className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 shadow">
+                            + Add Sweet
+                        </Link>
+                    )}
                     <button
                         onClick={handleLogout}
                         className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 shadow"
@@ -83,12 +86,14 @@ export default function Dashboard() {
                                     {/* Updated Currency to Rupees */}
                                     <span className="text-xl font-bold text-green-700">₹{sweet.price}</span>
                                     <div className="flex gap-2">
-                                        <button
-                                            onClick={() => handleDelete(sweet._id)}
-                                            className="bg-red-100 text-red-600 px-3 py-1 rounded hover:bg-red-200 text-sm font-bold"
-                                        >
-                                            Delete
-                                        </button>
+                                        {role === 'admin' && (
+                                            <button
+                                                onClick={() => handleDelete(sweet._id)}
+                                                className="bg-red-100 text-red-600 px-3 py-1 rounded hover:bg-red-200 text-sm font-bold"
+                                            >
+                                                Delete
+                                            </button>
+                                        )}
                                     </div>
                                     <span className="text-sm text-gray-500">Stock: {sweet.quantity}</span>
                                 </div>

@@ -12,7 +12,9 @@ export default function Login() {
         try {
             const res = await api.post('/auth/login', formData);
             localStorage.setItem('token', res.data.token);
-            // alert('Login Successful!'); // Optional: removed alert for smoother flow
+            localStorage.setItem('role', res.data.user.role); 
+
+            //alert('Login Successful');
             navigate('/'); 
         } catch (err) {
             setError(err.response?.data?.message || 'Login failed');
