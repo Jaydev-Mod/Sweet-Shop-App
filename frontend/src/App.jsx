@@ -1,9 +1,12 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom'; // Removed BrowserRouter import
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import AddSweet from './pages/AddSweet';
 import EditSweet from './pages/EditSweet';
+import Navbar from './components/Navbar';
+import CartPage from './pages/CartPage';
+import { CartProvider } from './context/CartContext'; 
 
 const PrivateRoute = ({ children }) => {
   const token = localStorage.getItem('token');
@@ -12,25 +15,33 @@ const PrivateRoute = ({ children }) => {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Default route redirects to login for now */}
-        <Route path="/" element={
-          <PrivateRoute>
-            <Dashboard />
-          </PrivateRoute>
-        } />
+    <CartProvider>
+      
+      <Navbar />
 
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        {/* ... inside Routes ... */}
-        <Route path="/add-sweet" element={
-          <PrivateRoute>
-            <AddSweet />
-          </PrivateRoute>
-        } />
-        <Route path="/edit-sweet/:id" element={<EditSweet />} />
-      </Routes>
-    </BrowserRouter>
+      <div className="container mx-auto p-4">
+        <Routes>
+          <Route path="/" element={
+            <PrivateRoute>
+              <Dashboard />
+            </PrivateRoute>
+          } />
+
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          
+          <Route path="/add-sweet" element={
+            <PrivateRoute>
+              <AddSweet />
+            </PrivateRoute>
+          } />
+          
+          <Route path="/edit-sweet/:id" element={<EditSweet />} />
+          <Route path="/cart" element={<CartPage />} />
+        </Routes>
+      </div>
+
+    </CartProvider>
+    
   );
 }

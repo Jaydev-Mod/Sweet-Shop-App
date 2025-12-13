@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { useNavigate, Link } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
 
 export default function Dashboard() {
     const [sweets, setSweets] = useState([]);
     const navigate = useNavigate();
+    const { addToCart } = useCart();
 
     const role = localStorage.getItem('role');
+
+    const [quantities, setQuantities] = useState({});
+
+    const handleQuantityChange = (id, value) => {
+        setQuantities({ ...quantities, [id]: value });
+    };
 
     useEffect(() => {
         const fetchSweets = async () => {
@@ -78,7 +86,29 @@ export default function Dashboard() {
                             )}
 
                             <div className="p-4">
-                                <h3 className="text-xl font-bold mb-1">{sweet.name}</h3>
+                                <div className="flex justify-between items-center mb-1">
+                                    <h3 className="text-xl font-bold text-gray-800">{sweet.name}</h3>
+
+                                    <div className="flex items-center gap-2">
+                                        {/* Quantity Input */}
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            value={quantities[sweet._id] || 1} // Default to 1
+                                            onChange={(e) => handleQuantityChange(sweet._id, e.target.value)}
+                                            className="w-12 border rounded p-1 text-center text-sm"
+                                        />
+
+                                        <button
+                                            // Pass the specific quantity for this sweet
+                                            onClick={() => addToCart(sweet, quantities[sweet._id] || 1)}
+                                            className="bg-blue-600 text-white px-3 py-1 rounded-full hover:bg-blue-700 text-xs font-bold shadow-sm transition"
+                                        >
+                                            Add +
+                                        </button>
+                                    </div>
+                                </div>
+                                
                                 <p className="text-sm text-blue-500 font-semibold mb-2">{sweet.category}</p>
                                 <p className="text-gray-600 text-sm mb-4 line-clamp-2">{sweet.description}</p>
 
