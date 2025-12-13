@@ -40,6 +40,11 @@ export default function Navbar() {
 
                     {token ? (
                         <div className="flex items-center gap-4">
+                            {/* NEW: My Orders Link (Only for logged-in users) */}
+                            <Link to="/my-orders" className="hover:text-yellow-300 transition">
+                                My Orders
+                            </Link>
+
                             {/* Show Role Badge */}
                             <span className={`text-xs px-2 py-1 rounded uppercase border ${role === 'admin' ? 'border-yellow-400 text-yellow-400' : 'border-gray-300 text-gray-300'}`}>
                                 {role}

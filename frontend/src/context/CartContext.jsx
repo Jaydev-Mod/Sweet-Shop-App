@@ -13,24 +13,31 @@ export const CartProvider = ({ children }) => {
     }, [cart]);
 
     // Updated addToCart function
-    const addToCart = (sweet, quantity = 1) => {
-        const qty = parseInt(quantity);
+    // Updated addToCart function to handle increments and decrements
+const addToCart = (sweet, change = 1) => {
+    setCart((prevCart) => {
+        const existingItem = prevCart.find((item) => item._id === sweet._id);
 
-        setCart((prevCart) => {
-            const existingItem = prevCart.find((item) => item._id === sweet._id);
+        if (existingItem) {
+            const newQuantity = existingItem.quantity + change;
 
-            if (existingItem) {
-                return prevCart.map((item) =>
-                    item._id === sweet._id
-                        ? { ...item, quantity: item.quantity + qty } 
-                        : item
-                );
-            } else {
-                return [...prevCart, { ...sweet, quantity: qty }];
+            if (newQuantity <= 0) {
+                return prevCart.filter((item) => item._id !== sweet._id);
             }
-        });
-         
-    };
+
+            return prevCart.map((item) =>
+                item._id === sweet._id
+                    ? { ...item, quantity: newQuantity }
+                    : item
+            );
+        } else {
+            if (change > 0) {
+                return [...prevCart, { ...sweet, quantity: change }];
+            }
+            return prevCart;
+        }
+    });
+};
 
     const removeFromCart = (id) => {
         setCart(cart.filter((item) => item._id !== id));

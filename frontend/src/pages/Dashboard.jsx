@@ -6,7 +6,7 @@ import { useCart } from '../context/CartContext';
 export default function Dashboard() {
     const [sweets, setSweets] = useState([]);
     const navigate = useNavigate();
-    const { addToCart } = useCart();
+    const { addToCart, cart } = useCart();
 
     const role = localStorage.getItem('role');
 
@@ -14,6 +14,11 @@ export default function Dashboard() {
 
     const handleQuantityChange = (id, value) => {
         setQuantities({ ...quantities, [id]: value });
+    };
+
+    const getCartQuantity = (sweetId) => {
+        const item = cart.find(item => item._id === sweetId);
+        return item ? item.quantity : 0;
     };
 
     useEffect(() => {
@@ -89,26 +94,32 @@ export default function Dashboard() {
                                 <div className="flex justify-between items-center mb-1">
                                     <h3 className="text-xl font-bold text-gray-800">{sweet.name}</h3>
 
-                                    <div className="flex items-center gap-2">
-                                        {/* Quantity Input */}
-                                        <input
-                                            type="number"
-                                            min="1"
-                                            value={quantities[sweet._id] || 1} // Default to 1
-                                            onChange={(e) => handleQuantityChange(sweet._id, e.target.value)}
-                                            className="w-12 border rounded p-1 text-center text-sm"
-                                        />
-
+                                    {getCartQuantity(sweet._id) > 0 ? (
+                                        <div className="flex items-center justify-between w-28 bg-blue-600 text-white rounded-md shadow-sm font-bold">
+                                            <button
+                                                onClick={() => addToCart(sweet, -1)} 
+                                                className="px-3 py-1 hover:bg-blue-700 rounded-l-md transition"
+                                            >
+                                                -
+                                            </button>
+                                            <span className="text-sm">{getCartQuantity(sweet._id)}</span>
+                                            <button
+                                                onClick={() => addToCart(sweet, 1)} 
+                                                className="px-3 py-1 hover:bg-blue-700 rounded-r-md transition"
+                                            >
+                                                +
+                                            </button>
+                                        </div>
+                                    ) : (
                                         <button
-                                            // Pass the specific quantity for this sweet
-                                            onClick={() => addToCart(sweet, quantities[sweet._id] || 1)}
-                                            className="bg-blue-600 text-white px-3 py-1 rounded-full hover:bg-blue-700 text-xs font-bold shadow-sm transition"
+                                            onClick={() => addToCart(sweet, 1)}
+                                            className="w-28 bg-blue-600 text-white py-1 rounded-md hover:bg-blue-700 text-sm font-bold shadow-sm transition"
                                         >
-                                            Add +
+                                            ADD
                                         </button>
-                                    </div>
+                                    )}
                                 </div>
-                                
+
                                 <p className="text-sm text-blue-500 font-semibold mb-2">{sweet.category}</p>
                                 <p className="text-gray-600 text-sm mb-4 line-clamp-2">{sweet.description}</p>
 

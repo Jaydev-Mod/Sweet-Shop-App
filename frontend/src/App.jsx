@@ -6,7 +6,8 @@ import AddSweet from './pages/AddSweet';
 import EditSweet from './pages/EditSweet';
 import Navbar from './components/Navbar';
 import CartPage from './pages/CartPage';
-import { CartProvider } from './context/CartContext'; 
+import MyOrders from './pages/MyOrders';
+import { CartProvider } from './context/CartContext';
 
 const PrivateRoute = ({ children }) => {
   const token = localStorage.getItem('token');
@@ -16,7 +17,7 @@ const PrivateRoute = ({ children }) => {
 export default function App() {
   return (
     <CartProvider>
-      
+
       <Navbar />
 
       <div className="container mx-auto p-4">
@@ -29,19 +30,25 @@ export default function App() {
 
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          
+
           <Route path="/add-sweet" element={
             <PrivateRoute>
               <AddSweet />
             </PrivateRoute>
           } />
-          
+
           <Route path="/edit-sweet/:id" element={<EditSweet />} />
           <Route path="/cart" element={<CartPage />} />
+
+          <Route path="/my-orders" element={
+            <PrivateRoute>
+              <MyOrders />
+            </PrivateRoute>
+          } />
         </Routes>
       </div>
 
     </CartProvider>
-    
+
   );
 }

@@ -1,3 +1,4 @@
+import api from '../api/axios';
 import { useCart } from '../context/CartContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -18,6 +19,33 @@ export default function CartPage() {
             </div>
         );
     }
+
+    const handleCheckout = async () => {
+        try {
+            // 1. Prepare the data exactly how the backend wants it
+            const orderData = {
+                items: cart.map(item => ({
+                    sweet: item._id,       // Backend expects 'sweet' (the ID)
+                    name: item.name,       // Store name for history
+                    price: item.price,     // Store price at time of purchase
+                    quantity: item.quantity
+                })),
+                totalAmount: totalPrice
+            };
+
+            // 2. Send to Backend
+            const res = await api.post('/orders', orderData);
+
+            if (res.status === 201) {
+                alert("Order Placed Successfully! 🎉");
+                clearCart(); // Empty the cart
+                navigate('/'); // Go back home (or to an 'Order Success' page)
+            }
+        } catch (err) {
+            console.error("Checkout Error:", err);
+            alert("Checkout Failed. Check console for details.");
+        }
+    };
 
     return (
         <div className="container mx-auto p-6 bg-white shadow-lg rounded-lg mt-10 max-w-4xl">
@@ -64,7 +92,7 @@ export default function CartPage() {
                 <div className="text-right">
                     <h3 className="text-2xl font-bold">Total: ₹{totalPrice}</h3>
                     <button 
-                        onClick={() => alert("Checkout functionality coming soon!")}
+                        onClick={handleCheckout}
                         className="mt-2 bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 font-bold shadow-lg"
                     >
                         Checkout Now
