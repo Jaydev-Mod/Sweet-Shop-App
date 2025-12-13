@@ -58,13 +58,15 @@ export default function Dashboard() {
 
     const filteredSweets = sweets.filter((sweet) => {
         const matchesSearch = sweet.name.toLowerCase().includes(searchQuery.toLowerCase());
-
+        
         const matchesCategory = selectedCategory === "All" || sweet.category === selectedCategory;
 
+        const price = parseFloat(sweet.price); 
         let matchesPrice = true;
-        if (priceRange === "Under100") matchesPrice = sweet.price < 100;
-        if (priceRange === "100to200") matchesPrice = sweet.price >= 100 && sweet.price <= 200;
-        if (priceRange === "Above200") matchesPrice = sweet.price > 200;
+        
+        if (priceRange === "Under50") matchesPrice = price < 50;
+        else if (priceRange === "50to100") matchesPrice = price >= 50 && price <= 100;
+        else if (priceRange === "Above100") matchesPrice = price > 100;
 
         return matchesSearch && matchesCategory && matchesPrice;
     });
