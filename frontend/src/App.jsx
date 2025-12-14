@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom'; // Removed BrowserRouter import
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'; // <--- 1. Import useLocation
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
@@ -15,12 +15,20 @@ const PrivateRoute = ({ children }) => {
 };
 
 export default function App() {
+  const location = useLocation(); // <--- 2. Get the current URL path
+
+  // Define which pages should NOT have a Navbar
+  const hideNavbarPaths = ['/login', '/register'];
+  
+  // Check if we are currently on one of those pages
+  const isAuthPage = hideNavbarPaths.includes(location.pathname);
+
   return (
     <CartProvider>
 
-      <Navbar />
+      {!isAuthPage && <Navbar />}
 
-      <div className="container mx-auto p-4">
+      <div className={isAuthPage ? "" : "container mx-auto p-4"}>
         <Routes>
           <Route path="/" element={
             <PrivateRoute>
@@ -49,6 +57,5 @@ export default function App() {
       </div>
 
     </CartProvider>
-
   );
 }
